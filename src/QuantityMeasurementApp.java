@@ -1,6 +1,6 @@
 public class QuantityMeasurementApp {
 
-    // Standalone-style enum (same file for simplicity)
+    // ---------- LENGTH (from UC8) ----------
     enum LengthUnit {
         FEET(1.0),
         INCH(1.0 / 12.0),
@@ -13,76 +13,130 @@ public class QuantityMeasurementApp {
             this.toFeet = toFeet;
         }
 
-        // Convert to base unit (feet)
         public double toBase(double value) {
             return value * toFeet;
         }
 
-        // Convert from base unit (feet)
         public double fromBase(double valueInFeet) {
             return valueInFeet / toFeet;
         }
     }
 
-    // Quantity class
-    static class Quantity {
+    static class Length {
         private final double value;
         private final LengthUnit unit;
 
-        public Quantity(double value, LengthUnit unit) {
-            if (!Double.isFinite(value) || unit == null) {
-                throw new IllegalArgumentException("Invalid input");
-            }
+        public Length(double value, LengthUnit unit) {
+            if (!Double.isFinite(value) || unit == null)
+                throw new IllegalArgumentException();
             this.value = value;
             this.unit = unit;
         }
 
-        public double toBase() {
+        private double toBase() {
             return unit.toBase(value);
         }
 
-        public Quantity convertTo(LengthUnit targetUnit) {
-            if (targetUnit == null) {
-                throw new IllegalArgumentException("Invalid target unit");
-            }
-            double base = this.toBase();
-            double result = targetUnit.fromBase(base);
-            return new Quantity(result, targetUnit);
+        public Length convertTo(LengthUnit target) {
+            double base = toBase();
+            return new Length(target.fromBase(base), target);
         }
 
-        public Quantity add(Quantity other, LengthUnit targetUnit) {
-            if (other == null || targetUnit == null) {
-                throw new IllegalArgumentException("Invalid input");
-            }
-            double sumBase = this.toBase() + other.toBase();
-            double result = targetUnit.fromBase(sumBase);
-            return new Quantity(result, targetUnit);
+        public Length add(Length other, LengthUnit target) {
+            double sum = this.toBase() + other.toBase();
+            return new Length(target.fromBase(sum), target);
         }
 
         @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (obj == null || getClass() != obj.getClass()) return false;
+            Length other = (Length) obj;
+            return Double.compare(this.toBase(), other.toBase()) == 0;
+        }
+    }
 
-            Quantity other = (Quantity) obj;
+    // ---------- WEIGHT (UC9) ----------
+    enum WeightUnit {
+        KILOGRAM(1.0),
+        GRAM(0.001),
+        POUND(0.453592);
+
+        private final double toKg;
+
+        WeightUnit(double toKg) {
+            this.toKg = toKg;
+        }
+
+        public double toBase(double value) {
+            return value * toKg;
+        }
+
+        public double fromBase(double valueInKg) {
+            return valueInKg / toKg;
+        }
+    }
+
+    static class Weight {
+        private final double value;
+        private final WeightUnit unit;
+
+        public Weight(double value, WeightUnit unit) {
+            if (!Double.isFinite(value) || unit == null)
+                throw new IllegalArgumentException();
+            this.value = value;
+            this.unit = unit;
+        }
+
+        private double toBase() {
+            return unit.toBase(value);
+        }
+
+        public Weight convertTo(WeightUnit target) {
+            double base = toBase();
+            return new Weight(target.fromBase(base), target);
+        }
+
+        public Weight add(Weight other) {
+            double sum = this.toBase() + other.toBase();
+            return new Weight(this.unit.fromBase(sum), this.unit);
+        }
+
+        public Weight add(Weight other, WeightUnit target) {
+            double sum = this.toBase() + other.toBase();
+            return new Weight(target.fromBase(sum), target);
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
+            Weight other = (Weight) obj;
             return Double.compare(this.toBase(), other.toBase()) == 0;
         }
 
         @Override
         public String toString() {
-            return "Quantity(" + value + ", " + unit + ")";
+            return "Weight(" + value + ", " + unit + ")";
         }
     }
 
+    // ---------- MAIN ----------
     public static void main(String[] args) {
 
-        System.out.println(new Quantity(1.0, LengthUnit.FEET)
-                .convertTo(LengthUnit.INCH));
+        // Equality
+        System.out.println(new Weight(1.0, WeightUnit.KILOGRAM)
+                .equals(new Weight(1000.0, WeightUnit.GRAM)));
 
-        System.out.println(new Quantity(1.0, LengthUnit.FEET)
-                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.FEET));
+        // Conversion
+        System.out.println(new Weight(1.0, WeightUnit.KILOGRAM)
+                .convertTo(WeightUnit.POUND));
 
-        System.out.println(new Quantity(36.0, LengthUnit.INCH)
-                .equals(new Quantity(1.0, LengthUnit.YARD)));
+        // Addition
+        System.out.println(new Weight(1.0, WeightUnit.KILOGRAM)
+                .add(new Weight(1000.0, WeightUnit.GRAM)));
+
+        System.out.println(new Weight(1.0, WeightUnit.KILOGRAM)
+                .add(new Weight(1000.0, WeightUnit.GRAM), WeightUnit.GRAM));
     }
 }
