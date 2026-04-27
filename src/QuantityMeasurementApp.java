@@ -1,11 +1,11 @@
 public class QuantityMeasurementApp {
 
-    // Enum with conversion to base unit (feet)
+    // Enum with conversion factors to base unit (feet)
     enum LengthUnit {
         FEET(1.0),
         INCH(1.0 / 12.0),
         YARD(3.0),
-        CENTIMETER(0.0328084); // 1 cm ≈ 0.0328084 feet
+        CENTIMETER(0.0328084);
 
         private final double toFeet;
 
@@ -16,6 +16,10 @@ public class QuantityMeasurementApp {
         public double toFeet(double value) {
             return value * toFeet;
         }
+
+        public double fromFeet(double valueInFeet) {
+            return valueInFeet / toFeet;
+        }
     }
 
     // Generic Quantity class
@@ -24,8 +28,19 @@ public class QuantityMeasurementApp {
         private final LengthUnit unit;
 
         public Quantity(double value, LengthUnit unit) {
+            if (!Double.isFinite(value) || unit == null) {
+                throw new IllegalArgumentException("Invalid input");
+            }
             this.value = value;
             this.unit = unit;
+        }
+
+        public double convertTo(LengthUnit targetUnit) {
+            if (targetUnit == null) {
+                throw new IllegalArgumentException("Target unit cannot be null");
+            }
+            double valueInFeet = unit.toFeet(value);
+            return targetUnit.fromFeet(valueInFeet);
         }
 
         @Override
@@ -42,18 +57,19 @@ public class QuantityMeasurementApp {
         }
     }
 
+    // Static conversion API
+    public static double convert(double value, LengthUnit source, LengthUnit target) {
+        if (!Double.isFinite(value) || source == null || target == null) {
+            throw new IllegalArgumentException("Invalid input");
+        }
+        double valueInFeet = source.toFeet(value);
+        return target.fromFeet(valueInFeet);
+    }
+
     public static void main(String[] args) {
-
-        System.out.println(new Quantity(1.0, LengthUnit.YARD)
-                .equals(new Quantity(3.0, LengthUnit.FEET)));
-
-        System.out.println(new Quantity(1.0, LengthUnit.YARD)
-                .equals(new Quantity(36.0, LengthUnit.INCH)));
-
-        System.out.println(new Quantity(1.0, LengthUnit.CENTIMETER)
-                .equals(new Quantity(0.393701, LengthUnit.INCH)));
-
-        System.out.println(new Quantity(2.0, LengthUnit.YARD)
-                .equals(new Quantity(6.0, LengthUnit.FEET)));
+        System.out.println(convert(1.0, LengthUnit.FEET, LengthUnit.INCH));      // 12.0
+        System.out.println(convert(3.0, LengthUnit.YARD, LengthUnit.FEET));      // 9.0
+        System.out.println(convert(36.0, LengthUnit.INCH, LengthUnit.YARD));     // 1.0
+        System.out.println(convert(1.0, LengthUnit.CENTIMETER, LengthUnit.INCH)); // ~0.393701
     }
 }
