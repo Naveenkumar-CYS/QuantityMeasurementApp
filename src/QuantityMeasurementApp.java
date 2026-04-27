@@ -1,6 +1,5 @@
 public class QuantityMeasurementApp {
 
-    // Enum (base unit = feet)
     enum LengthUnit {
         FEET(1.0),
         INCH(1.0 / 12.0),
@@ -22,7 +21,6 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Quantity class
     static class Quantity {
         private final double value;
         private final LengthUnit unit;
@@ -39,15 +37,21 @@ public class QuantityMeasurementApp {
             return unit.toFeet(value);
         }
 
+        // UC6 method (default - first operand unit)
         public Quantity add(Quantity other) {
-            if (other == null) {
-                throw new IllegalArgumentException("Other quantity is null");
+            return add(other, this.unit);
+        }
+
+        // UC7 method (explicit target unit)
+        public Quantity add(Quantity other, LengthUnit targetUnit) {
+            if (other == null || targetUnit == null) {
+                throw new IllegalArgumentException("Invalid input");
             }
 
             double sumInFeet = this.toFeet() + other.toFeet();
-            double resultValue = this.unit.fromFeet(sumInFeet);
+            double resultValue = targetUnit.fromFeet(sumInFeet);
 
-            return new Quantity(resultValue, this.unit);
+            return new Quantity(resultValue, targetUnit);
         }
 
         @Override
@@ -59,12 +63,15 @@ public class QuantityMeasurementApp {
     public static void main(String[] args) {
 
         System.out.println(new Quantity(1.0, LengthUnit.FEET)
-                .add(new Quantity(12.0, LengthUnit.INCH)));
+                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.FEET));
 
-        System.out.println(new Quantity(1.0, LengthUnit.YARD)
-                .add(new Quantity(3.0, LengthUnit.FEET)));
+        System.out.println(new Quantity(1.0, LengthUnit.FEET)
+                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.INCH));
 
-        System.out.println(new Quantity(2.54, LengthUnit.CENTIMETER)
-                .add(new Quantity(1.0, LengthUnit.INCH)));
+        System.out.println(new Quantity(1.0, LengthUnit.FEET)
+                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.YARD));
+
+        System.out.println(new Quantity(36.0, LengthUnit.INCH)
+                .add(new Quantity(1.0, LengthUnit.YARD), LengthUnit.FEET));
     }
 }
