@@ -1,5 +1,6 @@
 public class QuantityMeasurementApp {
 
+    // Standalone-style enum (same file for simplicity)
     enum LengthUnit {
         FEET(1.0),
         INCH(1.0 / 12.0),
@@ -12,15 +13,18 @@ public class QuantityMeasurementApp {
             this.toFeet = toFeet;
         }
 
-        public double toFeet(double value) {
+        // Convert to base unit (feet)
+        public double toBase(double value) {
             return value * toFeet;
         }
 
-        public double fromFeet(double valueInFeet) {
+        // Convert from base unit (feet)
+        public double fromBase(double valueInFeet) {
             return valueInFeet / toFeet;
         }
     }
 
+    // Quantity class
     static class Quantity {
         private final double value;
         private final LengthUnit unit;
@@ -33,25 +37,35 @@ public class QuantityMeasurementApp {
             this.unit = unit;
         }
 
-        public double toFeet() {
-            return unit.toFeet(value);
+        public double toBase() {
+            return unit.toBase(value);
         }
 
-        // UC6 method (default - first operand unit)
-        public Quantity add(Quantity other) {
-            return add(other, this.unit);
+        public Quantity convertTo(LengthUnit targetUnit) {
+            if (targetUnit == null) {
+                throw new IllegalArgumentException("Invalid target unit");
+            }
+            double base = this.toBase();
+            double result = targetUnit.fromBase(base);
+            return new Quantity(result, targetUnit);
         }
 
-        // UC7 method (explicit target unit)
         public Quantity add(Quantity other, LengthUnit targetUnit) {
             if (other == null || targetUnit == null) {
                 throw new IllegalArgumentException("Invalid input");
             }
+            double sumBase = this.toBase() + other.toBase();
+            double result = targetUnit.fromBase(sumBase);
+            return new Quantity(result, targetUnit);
+        }
 
-            double sumInFeet = this.toFeet() + other.toFeet();
-            double resultValue = targetUnit.fromFeet(sumInFeet);
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
 
-            return new Quantity(resultValue, targetUnit);
+            Quantity other = (Quantity) obj;
+            return Double.compare(this.toBase(), other.toBase()) == 0;
         }
 
         @Override
@@ -63,15 +77,12 @@ public class QuantityMeasurementApp {
     public static void main(String[] args) {
 
         System.out.println(new Quantity(1.0, LengthUnit.FEET)
+                .convertTo(LengthUnit.INCH));
+
+        System.out.println(new Quantity(1.0, LengthUnit.FEET)
                 .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.FEET));
 
-        System.out.println(new Quantity(1.0, LengthUnit.FEET)
-                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.INCH));
-
-        System.out.println(new Quantity(1.0, LengthUnit.FEET)
-                .add(new Quantity(12.0, LengthUnit.INCH), LengthUnit.YARD));
-
         System.out.println(new Quantity(36.0, LengthUnit.INCH)
-                .add(new Quantity(1.0, LengthUnit.YARD), LengthUnit.FEET));
+                .equals(new Quantity(1.0, LengthUnit.YARD)));
     }
 }
