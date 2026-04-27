@@ -1,6 +1,6 @@
 public class QuantityMeasurementApp {
 
-    // Enum with conversion factors to base unit (feet)
+    // Enum (base unit = feet)
     enum LengthUnit {
         FEET(1.0),
         INCH(1.0 / 12.0),
@@ -22,7 +22,7 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // Generic Quantity class
+    // Quantity class
     static class Quantity {
         private final double value;
         private final LengthUnit unit;
@@ -35,41 +35,36 @@ public class QuantityMeasurementApp {
             this.unit = unit;
         }
 
-        public double convertTo(LengthUnit targetUnit) {
-            if (targetUnit == null) {
-                throw new IllegalArgumentException("Target unit cannot be null");
+        public double toFeet() {
+            return unit.toFeet(value);
+        }
+
+        public Quantity add(Quantity other) {
+            if (other == null) {
+                throw new IllegalArgumentException("Other quantity is null");
             }
-            double valueInFeet = unit.toFeet(value);
-            return targetUnit.fromFeet(valueInFeet);
+
+            double sumInFeet = this.toFeet() + other.toFeet();
+            double resultValue = this.unit.fromFeet(sumInFeet);
+
+            return new Quantity(resultValue, this.unit);
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-
-            Quantity other = (Quantity) obj;
-
-            double thisInFeet = this.unit.toFeet(this.value);
-            double otherInFeet = other.unit.toFeet(other.value);
-
-            return Double.compare(thisInFeet, otherInFeet) == 0;
+        public String toString() {
+            return "Quantity(" + value + ", " + unit + ")";
         }
-    }
-
-    // Static conversion API
-    public static double convert(double value, LengthUnit source, LengthUnit target) {
-        if (!Double.isFinite(value) || source == null || target == null) {
-            throw new IllegalArgumentException("Invalid input");
-        }
-        double valueInFeet = source.toFeet(value);
-        return target.fromFeet(valueInFeet);
     }
 
     public static void main(String[] args) {
-        System.out.println(convert(1.0, LengthUnit.FEET, LengthUnit.INCH));      // 12.0
-        System.out.println(convert(3.0, LengthUnit.YARD, LengthUnit.FEET));      // 9.0
-        System.out.println(convert(36.0, LengthUnit.INCH, LengthUnit.YARD));     // 1.0
-        System.out.println(convert(1.0, LengthUnit.CENTIMETER, LengthUnit.INCH)); // ~0.393701
+
+        System.out.println(new Quantity(1.0, LengthUnit.FEET)
+                .add(new Quantity(12.0, LengthUnit.INCH)));
+
+        System.out.println(new Quantity(1.0, LengthUnit.YARD)
+                .add(new Quantity(3.0, LengthUnit.FEET)));
+
+        System.out.println(new Quantity(2.54, LengthUnit.CENTIMETER)
+                .add(new Quantity(1.0, LengthUnit.INCH)));
     }
 }
