@@ -7,58 +7,48 @@ public class QuantityMeasurementApp {
         String getUnitName();
     }
 
-    // Length Unit
+    // Length
     enum LengthUnit implements IMeasurable {
-        FEET(1.0),
-        INCH(1.0 / 12.0),
-        YARD(3.0),
-        CENTIMETER(0.0328084);
+        FEET(1.0), INCH(1.0 / 12.0), YARD(3.0), CENTIMETER(0.0328084);
 
         private final double factor;
 
-        LengthUnit(double factor) {
-            this.factor = factor;
-        }
+        LengthUnit(double factor) { this.factor = factor; }
 
-        public double toBase(double value) {
-            return value * factor;
-        }
-
-        public double fromBase(double baseValue) {
-            return baseValue / factor;
-        }
-
-        public String getUnitName() {
-            return name();
-        }
+        public double toBase(double value) { return value * factor; }
+        public double fromBase(double baseValue) { return baseValue / factor; }
+        public String getUnitName() { return name(); }
     }
 
-    // Weight Unit
+    // Weight
     enum WeightUnit implements IMeasurable {
-        KILOGRAM(1.0),
-        GRAM(0.001),
-        POUND(0.453592);
+        KILOGRAM(1.0), GRAM(0.001), POUND(0.453592);
 
         private final double factor;
 
-        WeightUnit(double factor) {
-            this.factor = factor;
-        }
+        WeightUnit(double factor) { this.factor = factor; }
 
-        public double toBase(double value) {
-            return value * factor;
-        }
-
-        public double fromBase(double baseValue) {
-            return baseValue / factor;
-        }
-
-        public String getUnitName() {
-            return name();
-        }
+        public double toBase(double value) { return value * factor; }
+        public double fromBase(double baseValue) { return baseValue / factor; }
+        public String getUnitName() { return name(); }
     }
 
-    // Generic Quantity Class
+    // ✅ NEW: Volume
+    enum VolumeUnit implements IMeasurable {
+        LITRE(1.0),
+        MILLILITRE(0.001),
+        GALLON(3.78541);
+
+        private final double factor;
+
+        VolumeUnit(double factor) { this.factor = factor; }
+
+        public double toBase(double value) { return value * factor; }
+        public double fromBase(double baseValue) { return baseValue / factor; }
+        public String getUnitName() { return name(); }
+    }
+
+    // Generic Quantity
     static class Quantity<U extends IMeasurable> {
         private final double value;
         private final U unit;
@@ -110,24 +100,19 @@ public class QuantityMeasurementApp {
     // MAIN
     public static void main(String[] args) {
 
-        // Length
-        System.out.println(new Quantity<>(1.0, LengthUnit.FEET)
-                .equals(new Quantity<>(12.0, LengthUnit.INCH)));
+        // Volume Equality
+        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
+                .equals(new Quantity<>(1000.0, VolumeUnit.MILLILITRE)));
 
-        System.out.println(new Quantity<>(1.0, LengthUnit.FEET)
-                .convertTo(LengthUnit.INCH));
+        // Conversion
+        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
+                .convertTo(VolumeUnit.GALLON));
 
-        System.out.println(new Quantity<>(1.0, LengthUnit.FEET)
-                .add(new Quantity<>(12.0, LengthUnit.INCH), LengthUnit.FEET));
+        // Addition
+        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
+                .add(new Quantity<>(1000.0, VolumeUnit.MILLILITRE)));
 
-        // Weight
-        System.out.println(new Quantity<>(1.0, WeightUnit.KILOGRAM)
-                .equals(new Quantity<>(1000.0, WeightUnit.GRAM)));
-
-        System.out.println(new Quantity<>(1.0, WeightUnit.KILOGRAM)
-                .convertTo(WeightUnit.GRAM));
-
-        System.out.println(new Quantity<>(1.0, WeightUnit.KILOGRAM)
-                .add(new Quantity<>(1000.0, WeightUnit.GRAM), WeightUnit.KILOGRAM));
+        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
+                .add(new Quantity<>(1.0, VolumeUnit.GALLON), VolumeUnit.MILLILITRE));
     }
 }
