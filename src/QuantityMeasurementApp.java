@@ -1,13 +1,11 @@
 public class QuantityMeasurementApp {
 
-    // Interface
     interface IMeasurable {
         double toBase(double value);
         double fromBase(double baseValue);
         String getUnitName();
     }
 
-    // Length
     enum LengthUnit implements IMeasurable {
         FEET(1.0), INCH(1.0 / 12.0), YARD(3.0), CENTIMETER(0.0328084);
 
@@ -20,7 +18,6 @@ public class QuantityMeasurementApp {
         public String getUnitName() { return name(); }
     }
 
-    // Weight
     enum WeightUnit implements IMeasurable {
         KILOGRAM(1.0), GRAM(0.001), POUND(0.453592);
 
@@ -33,11 +30,8 @@ public class QuantityMeasurementApp {
         public String getUnitName() { return name(); }
     }
 
-    // ✅ NEW: Volume
     enum VolumeUnit implements IMeasurable {
-        LITRE(1.0),
-        MILLILITRE(0.001),
-        GALLON(3.78541);
+        LITRE(1.0), MILLILITRE(0.001), GALLON(3.78541);
 
         private final double factor;
 
@@ -48,7 +42,6 @@ public class QuantityMeasurementApp {
         public String getUnitName() { return name(); }
     }
 
-    // Generic Quantity
     static class Quantity<U extends IMeasurable> {
         private final double value;
         private final U unit;
@@ -64,18 +57,40 @@ public class QuantityMeasurementApp {
             return unit.toBase(value);
         }
 
-        public Quantity<U> convertTo(U target) {
-            double base = toBase();
-            return new Quantity<>(target.fromBase(base), target);
-        }
-
-        public Quantity<U> add(Quantity<U> other) {
-            return add(other, this.unit);
-        }
-
         public Quantity<U> add(Quantity<U> other, U target) {
             double sum = this.toBase() + other.toBase();
             return new Quantity<>(target.fromBase(sum), target);
+        }
+
+        // ✅ UC12 Subtraction
+        public Quantity<U> subtract(Quantity<U> other) {
+            return subtract(other, this.unit);
+        }
+
+        public Quantity<U> subtract(Quantity<U> other, U target) {
+            if (other == null || target == null)
+                throw new IllegalArgumentException("Invalid input");
+
+            if (this.unit.getClass() != other.unit.getClass())
+                throw new IllegalArgumentException("Different categories");
+
+            double result = this.toBase() - other.toBase();
+            return new Quantity<>(target.fromBase(result), target);
+        }
+
+        // ✅ UC12 Division
+        public double divide(Quantity<U> other) {
+            if (other == null)
+                throw new IllegalArgumentException("Invalid input");
+
+            if (this.unit.getClass() != other.unit.getClass())
+                throw new IllegalArgumentException("Different categories");
+
+            double divisor = other.toBase();
+            if (divisor == 0)
+                throw new ArithmeticException("Division by zero");
+
+            return this.toBase() / divisor;
         }
 
         @Override
@@ -97,22 +112,20 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // MAIN
     public static void main(String[] args) {
 
-        // Volume Equality
-        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
-                .equals(new Quantity<>(1000.0, VolumeUnit.MILLILITRE)));
+        // Subtraction
+        System.out.println(new Quantity<>(10.0, LengthUnit.FEET)
+                .subtract(new Quantity<>(6.0, LengthUnit.INCH)));
 
-        // Conversion
-        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
-                .convertTo(VolumeUnit.GALLON));
+        System.out.println(new Quantity<>(5.0, VolumeUnit.LITRE)
+                .subtract(new Quantity<>(500.0, VolumeUnit.MILLILITRE)));
 
-        // Addition
-        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
-                .add(new Quantity<>(1000.0, VolumeUnit.MILLILITRE)));
+        // Division
+        System.out.println(new Quantity<>(10.0, LengthUnit.FEET)
+                .divide(new Quantity<>(2.0, LengthUnit.FEET)));
 
-        System.out.println(new Quantity<>(1.0, VolumeUnit.LITRE)
-                .add(new Quantity<>(1.0, VolumeUnit.GALLON), VolumeUnit.MILLILITRE));
+        System.out.println(new Quantity<>(1000.0, WeightUnit.GRAM)
+                .divide(new Quantity<>(1.0, WeightUnit.KILOGRAM)));
     }
 }
